@@ -1,23 +1,28 @@
-name: C/C++ CI
+
+name: Build EchoForge VST3 (Windows)
 
 on:
   push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
+    branches: [main]
+  workflow_dispatch:
 
 jobs:
   build:
-
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
 
     steps:
-    - uses: actions/checkout@v4
-    - name: configure
-      run: ./configure
-    - name: make
-      run: make
-    - name: make check
-      run: make check
-    - name: make distcheck
-      run: make distcheck
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Configure with CMake
+        run: cmake -S vst -B build -A x64
+
+      - name: Build VST3
+        run: cmake --build build --config Release --parallel
+
+      - name: Upload VST3 plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: EchoForge-Delay-VST3-win64
+          path: build/EchoForge_artefacts/Release/VST3/
+          if-no-files-found: error
